@@ -1,0 +1,81 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net35</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <AssemblyName>WispMod</AssemblyName>
+    <RootNamespace>WispMod</RootNamespace>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+    <DebugType>portable</DebugType>
+    <Version>0.1.0</Version>
+    <Product>WISP</Product>
+    <Description>Run a Wireless Internet Service Provider in Cities: Skylines.</Description>
+  </PropertyGroup>
+
+  <!-- Paths. Override on the command line, e.g. -p:CitiesDir="D:\Games\Cities_Skylines" -->
+  <PropertyGroup>
+    <CitiesDir Condition="'$(CitiesDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Cities_Skylines</CitiesDir>
+    <ManagedDir>$(CitiesDir)\Cities_Data\Managed</ManagedDir>
+    <ModsDir Condition="'$(ModsDir)' == ''">$(LOCALAPPDATA)\Colossal Order\Cities_Skylines\Addons\Mods\WispMod</ModsDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- net35 targeting pack (no Developer Pack installed on this machine) -->
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net35" Version="1.0.3">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+
+    <!-- Harmony bootstrapper. Ships alongside the mod, so it must be copied to output. -->
+    <PackageReference Include="CitiesHarmony.API" Version="2.2.0" />
+
+    <!-- Harmony itself: compile-time only. The CitiesHarmony workshop mod supplies it at
+         runtime, so shipping our own copy would fight it. -->
+    <PackageReference Include="CitiesHarmony.Harmony" Version="2.2.2">
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <!-- Game assemblies: reference only, never copy. -->
+  <ItemGroup>
+    <Reference Include="ICities">
+      <HintPath>$(ManagedDir)\ICities.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="ColossalManaged">
+      <HintPath>$(ManagedDir)\ColossalManaged.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Assembly-CSharp">
+      <HintPath>$(ManagedDir)\Assembly-CSharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine">
+      <HintPath>$(ManagedDir)\UnityEngine.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UI">
+      <HintPath>$(ManagedDir)\UnityEngine.UI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="VerifyGameAssemblies" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('$(ManagedDir)\ICities.dll')"
+           Text="Cities: Skylines managed assemblies not found at '$(ManagedDir)'. Pass -p:CitiesDir=&lt;game folder&gt;." />
+  </Target>
+
+  <!-- Deploy straight into the local mods folder so the game picks it up. -->
+  <Target Name="DeployToMods" AfterTargets="Build" Condition="'$(SkipDeploy)' != 'true'">
+    <ItemGroup>
+      <DeployFiles Include="$(TargetDir)*.dll" />
+      <DeployFiles Include="$(TargetDir)*.pdb" />
+    </ItemGroup>
+    <MakeDir Directories="$(ModsDir)" />
+    <Copy SourceFiles="@(DeployFiles)" DestinationFolder="$(ModsDir)" SkipUnchangedFiles="true" />
+    <Message Importance="high" Text="WISP -> $(ModsDir)" />
+  </Target>
+
+</Project>
