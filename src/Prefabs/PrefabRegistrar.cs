@@ -468,12 +468,31 @@ namespace WispMod.Prefabs
         /// True once the vanilla prefab collections exist and cloning can succeed. The
         /// polling initialiser waits on this.
         /// </summary>
+        /// <summary>
+        /// The clone source we would rather have than the fallback. Waiting for this
+        /// specifically is the difference between a mast and a water tower.
+        /// </summary>
+        private const string PreferredTowerSource = "Radio Mast Tall";
+
         internal static bool VanillaPrefabsAvailable()
         {
             try
             {
-                return PrefabCollection<BuildingInfo>.LoadedCount() > 0
-                       && PrefabCollection<NetInfo>.LoadedCount() > 0;
+                if (PrefabCollection<BuildingInfo>.LoadedCount() <= 0 ||
+                    PrefabCollection<NetInfo>.LoadedCount() <= 0)
+                {
+                    return false;
+                }
+
+                // Deliberately stricter than "some collection has loaded". Prefab collections
+                // arrive in stages, so firing on the first one clones from whatever happens to
+                // exist at that instant — which is how a player who owns Natural Disasters
+                // ended up with water towers instead of radio masts.
+                //
+                // Holding out for the preferred source costs nothing: the
+                // EssentialScenesLoaded backstop registers at the deadline regardless, so a
+                // player without that DLC still gets the fallback rather than waiting forever.
+                return PrefabCollection<BuildingInfo>.LoadedExists(PreferredTowerSource);
             }
             catch (Exception)
             {

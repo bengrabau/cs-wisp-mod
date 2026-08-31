@@ -15,6 +15,14 @@ namespace WispMod.Prefabs
     /// </summary>
     internal static class PrefabFactory
     {
+        /// <summary>
+        /// Which vanilla asset each of our prefabs was cloned from, for the diagnostics dump.
+        /// Worth surfacing because the answer depends on DLC and on load timing, so "why does
+        /// my tower look like a water tower" is otherwise unanswerable without a debugger.
+        /// </summary>
+        internal static readonly System.Collections.Generic.Dictionary<string, string> CloneSources =
+            new System.Collections.Generic.Dictionary<string, string>();
+
         /// <summary>Parent for our cloned prefabs, kept alive across level loads.</summary>
         private static GameObject _container;
 
@@ -118,6 +126,8 @@ namespace WispMod.Prefabs
             {
                 throw new ArgumentNullException("original");
             }
+
+            CloneSources[newName] = original.name;
 
             GameObject go = UnityEngine.Object.Instantiate(original.gameObject);
             go.name = newName;

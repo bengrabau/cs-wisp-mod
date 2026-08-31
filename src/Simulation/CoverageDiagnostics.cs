@@ -71,6 +71,21 @@ namespace WispMod.Simulation
                 }
             }
 
+            sb.AppendLine("=== clone sources ===");
+            if (Prefabs.PrefabFactory.CloneSources.Count == 0)
+            {
+                sb.AppendLine("  none recorded (prefabs already registered from an earlier load)");
+            }
+            else
+            {
+                foreach (System.Collections.Generic.KeyValuePair<string, string> pair
+                         in Prefabs.PrefabFactory.CloneSources)
+                {
+                    sb.AppendLine("  " + pair.Key + "  <- " + pair.Value);
+                }
+            }
+
+            sb.AppendLine();
             sb.AppendLine("=== coverage grid ===");
             sb.AppendLine("  cells total     = " + cells.Length);
             sb.AppendLine("  cells non-zero  = " + nonZero);
